@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isChatMember(chatId) {
+      return signedIn() && request.auth.uid in
+        get(/databases/$(database)/documents/chats/$(chatId)).data.members;
+    }
+
+    match /usernames/{username} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if signedIn() && request.auth.uid == userId;
+      allow delete: if false;
+
+      match /contacts/{contactId} {
+        allow read, write: if signedIn() && request.auth.uid == userId;
+      }
+    }
+
+    match /chats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members.size() >= 2
+        && request.resource.data.members.size() <= 50
+        && request.resource.data.createdBy == request.auth.uid;
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.members
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.createdBy == resource.data.createdBy
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['lastMessage', 'lastMessageType', 'lastMessageAt', 'hiddenFor'])
+        && (request.resource.data.hiddenFor == []
+          || (request.resource.data.hiddenFor.hasAll(resource.data.hiddenFor)
+            && request.auth.uid in request.resource.data.hiddenFor
+            && request.resource.data.hiddenFor.size() <= resource.data.hiddenFor.size() + 1));
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isChatMember(chatId);
+        allow create: if isChatMember(chatId)
+          && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.type in ['text', 'image', 'video', 'audio']
+          && request.resource.data.singleView is bool;
+        allow update: if isChatMember(chatId)
+          && resource.data.singleView == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewedBy'])
+          && request.resource.data.viewedBy.hasAll(resource.data.viewedBy)
+          && request.auth.uid in request.resource.data.viewedBy
+          && request.resource.data.viewedBy.size() <= resource.data.viewedBy.size() + 1;
+        allow delete: if false;
+      }
+    }
+  }
+}

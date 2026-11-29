@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.cloudfunctions.net https://*.googleusercontent.com https://*.firebasestorage.app https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; font-src 'self' data: https://fonts.gstatic.com;">
+  <title>Altab</title>
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="brand-mark">a</div>
+        <div class="brand-name">altab<span>.</span></div>
+        <button class="icon-btn sidebar-more" id="profileButton" title="Perfil e configurações" aria-label="Perfil">⋯</button>
+      </div>
+
+      <div class="user-card">
+        <div class="avatar avatar-me" id="myAvatar">A</div>
+        <div class="user-meta">
+          <strong id="myName">Visitante</strong>
+          <span id="myUsername">@modo_demo</span>
+        </div>
+        <span class="online-dot" title="Conectado"></span>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="primary-small" id="addContactButton"><span>＋</span> Novo contato</button>
+        <button class="secondary-small" id="newGroupButton"><span>＋</span> Grupo</button>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="searchChats" type="search" placeholder="Buscar conversas..." autocomplete="off">
+        <kbd>⌘ K</kbd>
+      </div>
+
+      <div class="section-label-row">
+        <span>CONVERSAS</span>
+        <span class="muted-count" id="chatCount">0</span>
+      </div>
+      <div class="chat-list" id="chatList">
+        <div class="empty-sidebar"><div class="empty-icon">✦</div><strong>Seu espaço está vazio</strong><span>Adicione alguém para começar.</span></div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="connection-pill" id="connectionStatus"><span class="status-dot"></span><span>Modo demonstração</span></div>
+        <div class="sidebar-footer"><span>ALTAB MOBILE</span><span>v1.0.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <section class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-glow"></div>
+        <div class="welcome-content">
+          <div class="welcome-logo">a</div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> SUA CONEXÃO, DO SEU JEITO</div>
+          <h1>Converse sem<br><span>distância.</span></h1>
+          <p>Suas conversas, seus grupos e seus momentos em um só lugar.</p>
+          <div class="welcome-actions">
+            <button class="primary-button" id="welcomeAddContact">Adicionar contato <span>↗</span></button>
+            <button class="ghost-button" id="welcomeNewGroup">Criar grupo</button>
+          </div>
+          <div class="welcome-hints"><span><i class="hint-dot"></i> Mensagens em tempo real no modo online</span><span><i class="hint-dot purple"></i> Mídias e visualização única</span></div>
+        </div>
+        <div class="welcome-decoration decoration-one"></div>
+        <div class="welcome-decoration decoration-two"></div>
+      </section>
+
+      <section class="chat-screen hidden" id="chatScreen">
+        <header class="chat-header">
+          <div class="chat-header-person">
+            <button class="icon-btn back-btn" id="backButton" title="Voltar" aria-label="Voltar">‹</button>
+            <div class="avatar" id="activeAvatar">?</div>
+            <div><strong id="activeChatName">Conversa</strong><span id="activeChatSubtitle">mensagem privada</span></div>
+          </div>
+          <div class="chat-header-actions">
+            <button class="icon-btn" id="chatInfoButton" title="Informações">ⓘ</button>
+            <button class="icon-btn danger-hover" id="deleteChatButton" title="Excluir conversa">⌫</button>
+          </div>
+        </header>
+
+        <div class="message-area" id="messageArea">
+          <div class="date-divider"><span>HOJE</span></div>
+          <div class="message-empty"><div class="message-empty-icon">✧</div><strong>É o começo de algo bom.</strong><span>Envie a primeira mensagem.</span></div>
+        </div>
+
+        <div class="composer-wrap">
+          <div class="reply-preview hidden" id="replyPreview"><span>Respondendo</span><button id="cancelReply">×</button></div>
+          <div class="composer">
+            <button class="composer-tool" id="attachButton" title="Anexar foto, vídeo ou áudio" aria-label="Anexar mídia">＋</button>
+            <button class="composer-tool camera-button" id="cameraButton" title="Abrir câmera" aria-label="Abrir câmera">📷</button>
+            <input type="file" id="mediaInput" accept="image/*,video/*,audio/*" hidden>
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
+            <input type="text" id="messageInput" placeholder="Escreva uma mensagem..." autocomplete="off" maxlength="4000">
+            <button class="view-once-toggle" id="viewOnceToggle" title="Enviar para visualizar uma vez" aria-pressed="false"><span>◉</span><small>1x</small></button>
+            <button class="composer-tool mic-button" id="recordButton" title="Gravar áudio">♩</button>
+            <button class="send-button" id="sendButton" title="Enviar mensagem">➤</button>
+          </div>
+          <div class="composer-note"><span>Enter para enviar</span><span id="recordingStatus"></span><span>Suas conversas merecem cuidado.</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Login e cadastro -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card auth-card">
+      <button class="modal-close hidden" id="authClose">×</button>
+      <div class="modal-brand"><div class="brand-mark">a</div><span>altab<span>.</span></span></div>
+      <div class="modal-eyebrow">BEM-VINDO AO ALTAB</div>
+      <h2 id="authTitle">Seu mundo<br>em conversas.</h2>
+      <p class="modal-description" id="authDescription">Entre com seu usuário para acessar suas mensagens.</p>
+      <form id="authForm">
+        <div class="field-group hidden" id="displayNameGroup"><label for="displayNameInput">Como podemos te chamar?</label><input id="displayNameInput" type="text" placeholder="Seu nome" maxlength="32"></div>
+        <div class="field-group"><label for="authUsername">Nome de usuário</label><div class="username-input"><span>@</span><input id="authUsername" type="text" placeholder="seuusuario" autocomplete="username" minlength="3" maxlength="20" required></div></div>
+        <div class="field-group" id="passwordGroup"><label for="authPassword">Senha</label><input id="authPassword" type="password" placeholder="Sua senha" autocomplete="current-password" minlength="6" required></div>
+        <div class="auth-error" id="authError"></div>
+        <button class="primary-button full-button" id="authSubmit" type="submit">Entrar <span>↗</span></button>
+      </form>
+      <div class="auth-switch"><span id="authSwitchText">Ainda não tem uma conta?</span> <button id="authSwitchButton" type="button">Criar conta</button></div>
+      <div class="auth-mode-note" id="authModeNote">Demonstração local — seus dados ficam neste aparelho.</div>
+    </div>
+  </div>
+
+  <!-- Adicionar contato -->
+  <div class="modal-backdrop hidden" id="contactModal">
+    <div class="modal-card compact-modal">
+      <button class="modal-close" data-close="contactModal">×</button>
+      <div class="modal-eyebrow">CONECTE-SE</div>
+      <h2>Adicionar contato</h2>
+      <p class="modal-description">Encontre alguém pelo nome de usuário.</p>
+      <form id="contactForm">
+        <label for="contactUsername">Nome de usuário</label>
+        <div class="username-input"><span>@</span><input id="contactUsername" type="text" placeholder="nomeusuario" maxlength="20" required></div>
+        <div class="auth-error" id="contactError"></div>
+        <button class="primary-button full-button" type="submit">Buscar contato <span>↗</span></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Criar grupo -->
+  <div class="modal-backdrop hidden" id="groupModal">
+    <div class="modal-card compact-modal">
+      <button class="modal-close" data-close="groupModal">×</button>
+      <div class="modal-eyebrow">JUNTOS É MELHOR</div>
+      <h2>Criar grupo</h2>
+      <p class="modal-description">Dê um nome e escolha quem vai participar.</p>
+      <form id="groupForm">
+        <label for="groupNameInput">Nome do grupo</label>
+        <input id="groupNameInput" type="text" placeholder="Ex.: Galera" maxlength="40" required>
+        <label class="group-contacts-label">Adicionar participantes</label>
+        <div class="group-contact-list" id="groupContactList"><div class="no-contacts">Adicione contatos antes de criar um grupo.</div></div>
+        <div class="auth-error" id="groupError"></div>
+        <button class="primary-button full-button" type="submit">Criar grupo <span>↗</span></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Perfil / informações -->
+  <div class="modal-backdrop hidden" id="profileModal">
+    <div class="modal-card compact-modal">
+      <button class="modal-close" data-close="profileModal">×</button>
+      <div class="modal-eyebrow">SEU ESPAÇO</div>
+      <h2>Seu perfil</h2>
+      <div class="profile-large"><div class="avatar avatar-profile" id="profileAvatar">A</div><div><strong id="profileName">Visitante</strong><span id="profileUsername">@modo_demo</span></div></div>
+      <p class="modal-description" id="profileModeDescription">Você está usando o modo demonstração.</p>
+      <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+      <button class="secondary-action full-button" id="changeProfilePhotoButton" type="button">Escolher foto de perfil</button>
+      <button class="text-action full-button hidden" id="removeProfilePhotoButton" type="button">Remover foto de perfil</button>
+      <button class="secondary-action full-button" id="switchAccountButton">Trocar conta / sair</button>
+    </div>
+  </div>
+
+  <!-- Visualização única -->
+  <div class="modal-backdrop hidden" id="viewOnceModal">
+    <div class="modal-card view-once-card">
+      <div class="view-once-top"><span>◉ VISUALIZAÇÃO ÚNICA</span><button class="modal-close" id="closeViewOnce">×</button></div>
+      <div class="view-once-content" id="viewOnceContent"></div>
+      <div class="view-once-footer">Esta mensagem não poderá ser aberta novamente neste perfil.</div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="config/firebase-config.js"></script>
+  <script src="src/app.js"></script>
+  <script src="src/mobile.js"></script>
+</body>
+</html>
